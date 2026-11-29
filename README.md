@@ -1,5 +1,7 @@
 # Zotadata
 
+[![Zotero Plugins grade](https://zoteroplugins.org/badge/zotero-zotadata.svg)](https://zoteroplugins.org/p/zotero-zotadata)
+
 A Zotero plugin that enhances your research workflow with intelligent metadata discovery and automated file management.
 
 **⚠️ This version is designed for Zotero 8.x, 9.x, and 10.x**
