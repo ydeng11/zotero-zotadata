@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - Unchecking "Enable Google Books API" in Zotadata settings now turns Google Books off. Settings saved by earlier versions are moved to the correct preference names on the next start.
+- Turning on Sci-Hub in Zotadata settings now adds it as a PDF source for "Retrieve Files" and arXiv processing. Before, the setting was saved but never used.
 
 ## [1.5.7] - 2026-11-15
 

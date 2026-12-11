@@ -74,7 +74,10 @@ export class FileFinder {
     this.openAlexAPI = openAlexAPI ?? new OpenAlexAPI();
     this.semanticScholarAPI = semanticScholarAPI ?? new SemanticScholarAPI();
     this.sciHubService =
-      sciHubService ?? new SciHubService({ isSciHubEnabled: () => false });
+      sciHubService ??
+      new SciHubService({
+        isSciHubEnabled: () => getZotadataPref("scihub.enabled", false),
+      });
   }
 
   /**

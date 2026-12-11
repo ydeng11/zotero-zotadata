@@ -165,6 +165,30 @@ describe("FileFinder", () => {
     vi.unstubAllGlobals();
   });
 
+  it("asks Sci-Hub only while the Sci-Hub setting is on", async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValue({ status: 404, responseText: "{}" });
+    vi.stubGlobal("Zotero", {
+      ...globalThis.Zotero,
+      Items: { get: () => null },
+      HTTP: { request },
+    });
+    const sciHubRequests = () =>
+      request.mock.calls.filter(([, url]) => /sci-hub/i.test(String(url)));
+
+    Zotero.Prefs.set("extensions.zotero.zotadata.scihub.enabled", true, true);
+    await finder.processItem(makeMockItem());
+    expect(sciHubRequests().length).toBeGreaterThan(0);
+
+    request.mockClear();
+    Zotero.Prefs.set("extensions.zotero.zotadata.scihub.enabled", false, true);
+    await finder.processItem(makeMockItem());
+    expect(sciHubRequests()).toEqual([]);
+
+    vi.unstubAllGlobals();
+  });
+
   it("extracts ISBN values from Extra when digits are separated by spaces", () => {
     vi.stubGlobal("Zotero", {
       ...globalThis.Zotero,
