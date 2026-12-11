@@ -1,26 +1,29 @@
 // tests/__mocks__/zotero-prefs.ts
 import { vi } from "vitest";
 
-const prefs: Map<string, any> = new Map();
+type PrefValue = boolean | string | number;
+
+const prefs = new Map<string, PrefValue>();
+
+/** Zotero prefixes non-global pref names with its own branch, like Zotero.Prefs. */
+function prefName(pref: string, global?: boolean): string {
+  return global ? pref : `extensions.zotero.${pref}`;
+}
 
 export function createMockPrefs() {
   return {
-    get: vi.fn((key: string, defaultValue?: any) => {
-      return prefs.has(key) ? prefs.get(key) : defaultValue;
+    get: vi.fn((pref: string, global?: boolean): PrefValue | undefined =>
+      prefs.get(prefName(pref, global)),
+    ),
+    set: vi.fn((pref: string, value: PrefValue, global?: boolean): void => {
+      prefs.set(prefName(pref, global), value);
     }),
-    set: vi.fn((key: string, value: any) => {
-      prefs.set(key, value);
-    }),
-    clear: vi.fn((key: string) => {
-      prefs.delete(key);
+    clear: vi.fn((pref: string, global?: boolean): void => {
+      prefs.delete(prefName(pref, global));
     }),
   };
 }
 
-export function setPref(key: string, value: any) {
-  prefs.set(key, value);
-}
-
-export function clearPrefs() {
+export function clearPrefs(): void {
   prefs.clear();
 }

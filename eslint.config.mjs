@@ -19,6 +19,12 @@ const noThenChain = {
   message: "Use async/await instead of .then() chains.",
 };
 
+const noDirectPrefs = {
+  selector: "MemberExpression[object.name='Zotero'][property.name='Prefs']",
+  message:
+    "Read and write preferences through PreferencesManager (or getZotadataPref). Zotero.Prefs takes (name, global), not a default value.",
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -95,8 +101,12 @@ export default tseslint.config(
         "error",
         { patterns: [parentImport, nodeBuiltinImport] },
       ],
-      "no-restricted-syntax": ["error", noThenChain],
+      "no-restricted-syntax": ["error", noThenChain, noDirectPrefs],
     },
+  },
+  {
+    files: ["src/ui/PreferencesManager.ts"],
+    rules: { "no-restricted-syntax": ["error", noThenChain] },
   },
   {
     files: ["**/*.d.ts"],

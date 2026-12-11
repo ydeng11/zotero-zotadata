@@ -72,6 +72,7 @@ export class ZotadataPlugin {
         this.log("Initializing Zotadata plugin...");
         this.addonData = data;
         this.preferencesManager = new PreferencesManager(data);
+        await this.preferencesManager.init();
 
         await this.registerMenus();
 

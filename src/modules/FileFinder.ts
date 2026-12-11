@@ -2,6 +2,7 @@ import { ErrorManager } from "@/shared/core";
 import { OpenAlexAPI } from "@/features/metadata/apis/OpenAlexAPI";
 import { SemanticScholarAPI } from "@/features/metadata/apis/SemanticScholarAPI";
 import { SciHubService } from "@/services/SciHubService";
+import { getZotadataPref } from "@/ui/PreferencesManager";
 import {
   buildAcceptLanguageHeader,
   matchesPreferredLanguage,
@@ -741,9 +742,7 @@ export class FileFinder {
 
   private getUnpaywallEmail(): string {
     try {
-      const configuredEmail = Zotero.Prefs.get(
-        "extensions.zotero.zotadata.email",
-      ) as string;
+      const configuredEmail = getZotadataPref<string>("email", "");
       if (configuredEmail && configuredEmail.trim() !== "") {
         return configuredEmail.trim();
       }
@@ -755,9 +754,7 @@ export class FileFinder {
 
   private getCoreApiKey(): string | null {
     try {
-      const apiKey = Zotero.Prefs.get(
-        "extensions.zotero.zotadata.coreApiKey",
-      ) as string;
+      const apiKey = getZotadataPref<string>("coreApiKey", "");
       if (apiKey && apiKey.trim() !== "") {
         return apiKey.trim();
       }

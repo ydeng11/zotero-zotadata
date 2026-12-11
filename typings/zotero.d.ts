@@ -195,11 +195,18 @@ declare global {
     }
 
     // Prefs API
+    // Without `global`, Zotero prefixes `pref` with "extensions.zotero.".
     namespace Prefs {
-      function get<T = unknown>(key: string, defaultValue?: T): T;
-      function set(key: string, value: unknown): void;
-      function registerObserver(key: string, callback: () => void): void;
-      function unregisterObserver(key: string, callback: () => void): void;
+      function get(
+        pref: string,
+        global?: boolean,
+      ): boolean | string | number | undefined;
+      function set(
+        pref: string,
+        value: boolean | string | number,
+        global?: boolean,
+      ): void;
+      function clear(pref: string, global?: boolean): void;
     }
 
     // File API

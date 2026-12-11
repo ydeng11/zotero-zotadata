@@ -38,15 +38,15 @@
           var prefPrefix = this.prefPrefix;
 
           document.getElementById('email-textbox').value =
-            zotero.Prefs.get(prefPrefix + '.email') || '';
+            zotero.Prefs.get(prefPrefix + '.email', true) || '';
           document.getElementById('core-api-key-textbox').value =
-            zotero.Prefs.get(prefPrefix + '.coreApiKey') || '';
+            zotero.Prefs.get(prefPrefix + '.coreApiKey', true) || '';
           document.getElementById('googlebooks-key-textbox').value =
-            zotero.Prefs.get(prefPrefix + '.api.googlebooks.key') || '';
+            zotero.Prefs.get(prefPrefix + '.api.googlebooks.key', true) || '';
           document.getElementById('googlebooks-enabled-checkbox').checked =
-            zotero.Prefs.get(prefPrefix + '.api.googlebooks.enabled') !== false;
+            zotero.Prefs.get(prefPrefix + '.api.googlebooks.enabled', true) !== false;
           document.getElementById('scihub-enabled-checkbox').checked =
-            zotero.Prefs.get(prefPrefix + '.scihub.enabled') || false;
+            zotero.Prefs.get(prefPrefix + '.scihub.enabled', true) || false;
         },
 
         save: function() {
@@ -54,15 +54,15 @@
           var prefPrefix = this.prefPrefix;
 
           zotero.Prefs.set(prefPrefix + '.email',
-            document.getElementById('email-textbox').value);
+            document.getElementById('email-textbox').value, true);
           zotero.Prefs.set(prefPrefix + '.coreApiKey',
-            document.getElementById('core-api-key-textbox').value);
+            document.getElementById('core-api-key-textbox').value, true);
           zotero.Prefs.set(prefPrefix + '.api.googlebooks.key',
-            document.getElementById('googlebooks-key-textbox').value);
+            document.getElementById('googlebooks-key-textbox').value, true);
           zotero.Prefs.set(prefPrefix + '.api.googlebooks.enabled',
-            document.getElementById('googlebooks-enabled-checkbox').checked);
+            document.getElementById('googlebooks-enabled-checkbox').checked, true);
           zotero.Prefs.set(prefPrefix + '.scihub.enabled',
-            document.getElementById('scihub-enabled-checkbox').checked);
+            document.getElementById('scihub-enabled-checkbox').checked, true);
           return true;
         },
 

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Unchecking "Enable Google Books API" in Zotadata settings now turns Google Books off. Settings saved by earlier versions are moved to the correct preference names on the next start.
+
 ## [1.5.7] - 2026-11-15
 
 ### Security

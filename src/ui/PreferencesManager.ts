@@ -3,6 +3,23 @@ import type { AddonData } from "@/shared/core/types";
 
 type PreferenceValue = PluginPreferences[keyof PluginPreferences];
 
+const PREF_BRANCH = "extensions.zotero.zotadata";
+
+/** Prefs the settings pane saves that PluginPreferences does not list. */
+const PANE_ONLY_KEYS = ["email", "coreApiKey"];
+
+/**
+ * Read `extensions.zotero.zotadata.<key>`, or `defaultValue` when the pref is
+ * unset or holds a value of another type.
+ */
+export function getZotadataPref<T extends PreferenceValue>(
+  key: string,
+  defaultValue: T,
+): T {
+  const value = Zotero.Prefs.get(`${PREF_BRANCH}.${key}`, true);
+  return typeof value === typeof defaultValue ? (value as T) : defaultValue;
+}
+
 /**
  * Preference configuration
  */
@@ -81,7 +98,6 @@ interface PluginPreferences {
 export class PreferencesManager {
   private addonData: AddonData;
   private errorManager: ErrorManager;
-  private prefPrefix = "extensions.zotero.zotadata";
 
   constructor(addonData: AddonData) {
     this.addonData = addonData;
@@ -130,7 +146,7 @@ export class PreferencesManager {
   getPreference<T extends PreferenceValue>(key: string, defaultValue: T): T {
     try {
       if (typeof Zotero !== "undefined" && Zotero.Prefs) {
-        return Zotero.Prefs.get(`${this.prefPrefix}.${key}`, defaultValue) as T;
+        return getZotadataPref(key, defaultValue);
       }
     } catch (error) {
       console.warn(`Failed to get preference ${key}:`, error);
@@ -141,10 +157,10 @@ export class PreferencesManager {
   /**
    * Set preference value
    */
-  async setPreference(key: string, value: unknown): Promise<void> {
+  async setPreference(key: string, value: PreferenceValue): Promise<void> {
     try {
       if (typeof Zotero !== "undefined" && Zotero.Prefs) {
-        await Zotero.Prefs.set(`${this.prefPrefix}.${key}`, value);
+        Zotero.Prefs.set(`${PREF_BRANCH}.${key}`, value, true);
       }
     } catch (error) {
       throw this.errorManager.createFromUnknown(error, ErrorType.ZOTERO_ERROR, {
@@ -510,9 +526,25 @@ export class PreferencesManager {
     // Implementation would load preferences from Zotero
   }
 
+  /**
+   * Version 1.5.7 and earlier saved prefs without Zotero's `global` flag, so
+   * Zotero stored them under extensions.zotero.extensions.zotero.zotadata.*.
+   * Move each such value onto the real branch, where the defaults live.
+   */
   private async migratePreferences(): Promise<void> {
-    // Handle any preference migrations here
-    // For example, migrating from old preference keys to new ones
+    const keys = [...PANE_ONLY_KEYS, ...Object.keys(this.getAllPreferences())];
+    for (const key of keys) {
+      const legacyPref = `${PREF_BRANCH}.${key}`;
+      try {
+        const value = Zotero.Prefs.get(legacyPref);
+        if (value === undefined) continue;
+        Zotero.Prefs.set(legacyPref, value, true);
+        Zotero.Prefs.clear(legacyPref);
+      } catch (error) {
+        // A value of the wrong type stays where it is; startup goes on.
+        console.warn(`Failed to migrate preference ${key}:`, error);
+      }
+    }
   }
 
   private validatePreference<K extends keyof PluginPreferences>(
