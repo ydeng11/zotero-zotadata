@@ -1,22 +1,35 @@
 import { CrossRefAPI } from "@/features/metadata/apis/CrossRefAPI";
 import { SemanticScholarAPI } from "@/features/metadata/apis/SemanticScholarAPI";
 import { FileFinder } from "@/modules/FileFinder";
-import { extractArxivIdFromItem, normalizeDoi } from "@/utils/itemSearchQuery";
+import {
+  extractArxivIdFromItem,
+  isArxivDoi,
+  normalizeDoi,
+} from "@/utils/itemSearchQuery";
 import { extractYearFromDate, isAuthorCreator } from "@/utils/itemFields";
 import { normalizeCrossRefCreators } from "@/utils/creatorMapping";
 import { matchesPreferredLanguage } from "@/utils/locale";
 import { isExactTitleMatch } from "@/utils/similarity";
+import {
+  detectPreprintServer,
+  findPreprintServerName,
+  getPreprintDoiForItem,
+  getPublishedDoisFromCrossRefWork,
+  isPreprintCrossRefWork,
+  isPreprintServerDoi,
+} from "@/utils/preprintServers";
 import type {
-  ArxivProcessResult,
+  PreprintProcessResult,
   CrossRefWork,
   SearchQuery,
   SemanticScholarPaper,
 } from "@/shared/core/types";
 
 /**
- * Discover published versions of arXiv preprints and normalize item metadata.
+ * Discover published versions of preprints (arXiv, bioRxiv, medRxiv, ChemRxiv,
+ * SSRN, Research Square, and other servers) and normalize item metadata.
  */
-export class ArxivProcessor {
+export class PreprintProcessor {
   private crossRefAPI: CrossRefAPI;
   private semanticScholarAPI: SemanticScholarAPI;
   private fileFinder: FileFinder;
@@ -32,7 +45,7 @@ export class ArxivProcessor {
   }
 
   /**
-   * Process all selected library items (arXiv pipeline).
+   * Process all selected library items (preprint pipeline).
    */
   async processSelectedItems(): Promise<string> {
     const pane = Zotero.getActiveZoteroPane();
@@ -46,23 +59,23 @@ export class ArxivProcessor {
     }
 
     const outcomes = await Promise.all(
-      selected.map((item) => this.processArxivItem(item)),
+      selected.map((item) => this.processPreprintItem(item)),
     );
 
     return this.formatBatchSummary(outcomes, selected.length);
   }
 
   /**
-   * Run arXiv pipeline for one item.
+   * Run the preprint pipeline for one item.
    */
-  async processArxivItem(item: Zotero.Item): Promise<ArxivProcessResult> {
+  async processPreprintItem(item: Zotero.Item): Promise<PreprintProcessResult> {
     try {
-      if (!ArxivProcessor.isArxivItem(item)) {
+      if (!PreprintProcessor.isPreprintItem(item)) {
         return {
           processed: false,
           converted: false,
           foundPublished: false,
-          outcome: "skipped_not_arxiv",
+          outcome: "skipped_not_preprint",
         };
       }
 
@@ -118,7 +131,7 @@ export class ArxivProcessor {
         outcome: "unchanged",
       };
     } catch {
-      item.addTag("arXiv Process Error", 1);
+      item.addTag("Preprint Process Error", 1);
       return {
         processed: false,
         converted: false,
@@ -137,7 +150,16 @@ export class ArxivProcessor {
       return null;
     }
 
-    const arxivId = ArxivProcessor.extractArxivId(item);
+    const preprintDoi = getPreprintDoiForItem(item);
+    // arXiv DOIs live in DataCite, which has no CrossRef relation to follow.
+    if (preprintDoi && !isArxivDoi(preprintDoi)) {
+      const linked = await this.findLinkedPublishedDoi(preprintDoi);
+      if (linked) {
+        return linked;
+      }
+    }
+
+    const arxivId = PreprintProcessor.extractArxivId(item);
     if (arxivId) {
       const byArxiv = await this.searchCrossRefByArxivId(arxivId, title);
       if (byArxiv) {
@@ -153,29 +175,9 @@ export class ArxivProcessor {
     return this.searchSemanticScholarForPublishedVersion(item);
   }
 
-  static isArxivItem(item: Zotero.Item): boolean {
+  static isPreprintItem(item: Zotero.Item): boolean {
     try {
-      const pub = String(item.getField("publicationTitle") ?? "").toLowerCase();
-      if (pub.includes("arxiv")) {
-        return true;
-      }
-
-      const url = String(item.getField("url") ?? "").toLowerCase();
-      if (url.includes("arxiv.org")) {
-        return true;
-      }
-
-      const extra = String(item.getField("extra") ?? "");
-      if (/arXiv:\s*\S+/i.test(extra)) {
-        return true;
-      }
-
-      const title = String(item.getField("title") ?? "").toLowerCase();
-      if (/\barxiv\b/.test(title)) {
-        return true;
-      }
-
-      return false;
+      return detectPreprintServer(item) !== null;
     } catch {
       return false;
     }
@@ -183,6 +185,23 @@ export class ArxivProcessor {
 
   static extractArxivId(item: Zotero.Item): string | null {
     return extractArxivIdFromItem(item);
+  }
+
+  /**
+   * Follow the preprint server's own "is-preprint-of" link in CrossRef.
+   */
+  private async findLinkedPublishedDoi(
+    preprintDoi: string,
+  ): Promise<string | null> {
+    const work = await this.crossRefAPI.getCrossRefWorkMessage(preprintDoi);
+    if (!work) {
+      return null;
+    }
+    return (
+      getPublishedDoisFromCrossRefWork(work).find(
+        (doi) => !isPreprintServerDoi(doi),
+      ) ?? null
+    );
   }
 
   private async searchCrossRefByArxivId(
@@ -196,7 +215,7 @@ export class ArxivProcessor {
   private async searchCrossRefForPublishedVersion(
     item: Zotero.Item,
   ): Promise<string | null> {
-    const query = ArxivProcessor.buildItemSearchQuery(item);
+    const query = PreprintProcessor.buildItemSearchQuery(item);
     if (!query.title) {
       return null;
     }
@@ -210,7 +229,7 @@ export class ArxivProcessor {
     itemTitle: string,
   ): string | null {
     for (const work of works) {
-      if (!work.DOI || ArxivProcessor.isArxivPreprintCrossRefWork(work)) {
+      if (!work.DOI || isPreprintCrossRefWork(work)) {
         continue;
       }
 
@@ -218,7 +237,7 @@ export class ArxivProcessor {
         continue;
       }
 
-      if (!ArxivProcessor.hasExactCrossRefTitleMatch(work, itemTitle)) {
+      if (!PreprintProcessor.hasExactCrossRefTitleMatch(work, itemTitle)) {
         continue;
       }
 
@@ -258,7 +277,7 @@ export class ArxivProcessor {
   private async searchSemanticScholarRelaxedPublished(
     title: string,
   ): Promise<string | null> {
-    const cleaned = ArxivProcessor.cleanTitleForRelaxedSearch(title);
+    const cleaned = PreprintProcessor.cleanTitleForRelaxedSearch(title);
     const papers = await this.semanticScholarAPI.searchPapersWithExternalIds(
       cleaned,
       15,
@@ -271,7 +290,7 @@ export class ArxivProcessor {
     itemTitle: string,
   ): string | null {
     for (const paper of papers) {
-      if (ArxivProcessor.isArxivVenue(paper.venue)) {
+      if (paper.venue && findPreprintServerName(paper.venue)) {
         continue;
       }
 
@@ -283,6 +302,9 @@ export class ArxivProcessor {
         paper.doi ||
         (paper.externalIds?.DOI ? String(paper.externalIds.DOI) : null);
       if (doi) {
+        if (isPreprintServerDoi(doi)) {
+          continue;
+        }
         return doi;
       }
 
@@ -301,33 +323,6 @@ export class ArxivProcessor {
       .substring(0, 200);
   }
 
-  private static isArxivVenue(venue?: string): boolean {
-    if (!venue) {
-      return false;
-    }
-    const v = venue.toLowerCase();
-    return v === "arxiv" || v.includes("arxiv");
-  }
-
-  private static isArxivPreprintCrossRefWork(work: CrossRefWork): boolean {
-    const doi = work.DOI?.toLowerCase() ?? "";
-    if (doi.includes("arxiv") || doi.includes("48550")) {
-      return true;
-    }
-
-    const container = (work["container-title"]?.[0] ?? "").toLowerCase();
-    if (container.includes("arxiv")) {
-      return true;
-    }
-
-    const t = (work.type ?? "").toLowerCase();
-    if (t === "posted-content") {
-      return true;
-    }
-
-    return false;
-  }
-
   private static getCrossRefCandidateTitles(work: CrossRefWork): string[] {
     const titles = [work["original-title"]?.[0], work.title?.[0]]
       .map((title) => title?.trim())
@@ -340,7 +335,7 @@ export class ArxivProcessor {
     work: CrossRefWork,
     itemTitle: string,
   ): boolean {
-    const candidateTitles = ArxivProcessor.getCrossRefCandidateTitles(work);
+    const candidateTitles = PreprintProcessor.getCrossRefCandidateTitles(work);
     return candidateTitles.some((title) => isExactTitleMatch(itemTitle, title));
   }
 
@@ -412,7 +407,7 @@ export class ArxivProcessor {
     const venueFormat = publishedInfo.match(/^VENUE:([^|]+)\|TITLE:(.+)$/);
     if (venueFormat) {
       const venue = venueFormat[1].trim();
-      if (ArxivProcessor.isConferenceVenueName(venue)) {
+      if (PreprintProcessor.isConferenceVenueName(venue)) {
         item.setType(Zotero.ItemTypes.getID("conferencePaper"));
         item.setField("proceedingsTitle", venue);
         item.setField("publicationTitle", "");
@@ -439,7 +434,7 @@ export class ArxivProcessor {
     item.setField("DOI", normalizeDoi(work.DOI).toLowerCase());
     item.setField("repository", "");
 
-    const title = ArxivProcessor.getPreferredCrossRefTitle(work);
+    const title = PreprintProcessor.getPreferredCrossRefTitle(work);
     if (title) {
       item.setField("title", title);
     }
@@ -475,7 +470,7 @@ export class ArxivProcessor {
       item.setField("pages", work.page);
     }
 
-    ArxivProcessor.applyAuthorsFromCrossRef(item, work);
+    PreprintProcessor.applyAuthorsFromCrossRef(item, work);
     await item.saveTx();
     await this.updateAttachmentsForPublishedVersion(item);
     return true;
@@ -533,8 +528,9 @@ export class ArxivProcessor {
     item.setType(preprintId);
 
     const repo = String(item.getField("repository") ?? "").trim();
-    if (!repo) {
-      item.setField("repository", "arXiv");
+    const server = detectPreprintServer(item)?.name;
+    if (!repo && server) {
+      item.setField("repository", server);
     }
 
     item.setField("publicationTitle", "");
@@ -602,7 +598,7 @@ export class ArxivProcessor {
   }
 
   private formatBatchSummary(
-    outcomes: ArxivProcessResult[],
+    outcomes: PreprintProcessResult[],
     total: number,
   ): string {
     const published = outcomes.filter(
@@ -612,7 +608,7 @@ export class ArxivProcessor {
       (o) => o.outcome === "converted_preprint",
     ).length;
     const skipped = outcomes.filter(
-      (o) => o.outcome === "skipped_not_arxiv",
+      (o) => o.outcome === "skipped_not_preprint",
     ).length;
     const failed = outcomes.filter(
       (o) =>
@@ -638,17 +634,17 @@ export class ArxivProcessor {
       );
     }
     if (skipped > 0) {
-      parts.push(`• ${skipped} not arXiv (left unchanged)`);
+      parts.push(`• ${skipped} not a preprint (left unchanged)`);
     }
     if (failed > 0) {
       parts.push(
-        `• ${failed} could not be completed (see arXiv Process Error tag if applicable)`,
+        `• ${failed} could not be completed (see Preprint Process Error tag if applicable)`,
       );
     }
 
     if (unchanged > 0 && published === 0 && preprint === 0 && failed === 0) {
       parts.push(
-        `• ${unchanged} arXiv ${unchanged === 1 ? "item" : "items"} left as-is (already non-journal or no published match)`,
+        `• ${unchanged} preprint ${unchanged === 1 ? "item" : "items"} left as-is (already non-journal or no published match)`,
       );
     }
 

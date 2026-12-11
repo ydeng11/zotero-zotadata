@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ArxivProcessor } from "@/modules/ArxivProcessor";
+import { PreprintProcessor } from "@/modules/PreprintProcessor";
 import { createMockItem } from "../../../tests/__mocks__/zotero-items";
 
-interface ArxivProcessorPrivateMethods {
+interface PreprintProcessorPrivateMethods {
   itemHasPDF(item: Zotero.Item): Promise<boolean>;
   downloadPublishedVersion(item: Zotero.Item, doi: string): Promise<void>;
 }
 
-describe("ArxivProcessor legacy compatibility", () => {
-  let processor: ArxivProcessor;
+describe("PreprintProcessor legacy compatibility", () => {
+  let processor: PreprintProcessor;
   let mockCrossRefAPI: {
     fetchWorksByArxivId: ReturnType<typeof vi.fn>;
     fetchWorksByQuery: ReturnType<typeof vi.fn>;
@@ -28,7 +28,7 @@ describe("ArxivProcessor legacy compatibility", () => {
       searchPapersWithExternalIds: vi.fn().mockResolvedValue([]),
     };
 
-    processor = new ArxivProcessor(
+    processor = new PreprintProcessor(
       mockCrossRefAPI as never,
       mockSemanticScholarAPI as never,
     );
@@ -65,19 +65,19 @@ describe("ArxivProcessor legacy compatibility", () => {
       itemTypeID: 1,
     });
 
-    vi.spyOn(ArxivProcessor, "isArxivItem").mockReturnValue(true);
+    vi.spyOn(PreprintProcessor, "isPreprintItem").mockReturnValue(true);
     vi.spyOn(processor, "findPublishedVersion").mockResolvedValue(
       "10.1000/published.doi",
     );
     vi.spyOn(processor, "updateItemAsPublishedVersion").mockResolvedValue(true);
     const processorInternals =
-      processor as unknown as ArxivProcessorPrivateMethods;
+      processor as unknown as PreprintProcessorPrivateMethods;
     vi.spyOn(processorInternals, "itemHasPDF").mockResolvedValue(false);
     const downloadSpy = vi
       .spyOn(processorInternals, "downloadPublishedVersion")
       .mockResolvedValue(undefined);
 
-    const result = await processor.processArxivItem(item);
+    const result = await processor.processPreprintItem(item);
 
     expect(result).toEqual(
       expect.objectContaining({
@@ -142,6 +142,99 @@ describe("ArxivProcessor legacy compatibility", () => {
     );
   });
 
+  it("follows CrossRef's is-preprint-of link for a bioRxiv DOI", async () => {
+    mockCrossRefAPI.getCrossRefWorkMessage.mockResolvedValue({
+      DOI: "10.1101/2022.02.04.478858",
+      title: ["A bioRxiv preprint"],
+      type: "posted-content",
+      relation: {
+        "is-preprint-of": [
+          { "id-type": "doi", id: "10.1038/s41598-022-13071-x" },
+        ],
+      },
+    });
+
+    const item = createMockItem({
+      title: "A bioRxiv preprint",
+      DOI: "10.1101/2022.02.04.478858",
+      itemTypeID: 1,
+    });
+
+    expect(PreprintProcessor.isPreprintItem(item)).toBe(true);
+    await expect(processor.findPublishedVersion(item)).resolves.toBe(
+      "10.1038/s41598-022-13071-x",
+    );
+    expect(mockCrossRefAPI.getCrossRefWorkMessage).toHaveBeenCalledWith(
+      "10.1101/2022.02.04.478858",
+    );
+  });
+
+  it("skips preprint-server records that CrossRef labels as journal articles", async () => {
+    mockCrossRefAPI.fetchWorksByQuery.mockResolvedValue([
+      {
+        DOI: "10.2139/ssrn.3456789",
+        title: ["Monetary Policy and Bank Lending"],
+        type: "journal-article",
+        "container-title": ["SSRN Electronic Journal"],
+      },
+      {
+        DOI: "10.26434/chemrxiv-2023-abc12",
+        title: ["Monetary Policy and Bank Lending"],
+        type: "journal-article",
+      },
+      {
+        DOI: "10.1016/j.jfineco.2024.103800",
+        title: ["Monetary Policy and Bank Lending"],
+        type: "journal-article",
+        "container-title": ["Journal of Financial Economics"],
+      },
+    ]);
+
+    const item = createMockItem({
+      title: "Monetary Policy and Bank Lending",
+      url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3456789",
+      itemTypeID: 1,
+    });
+
+    await expect(processor.findPublishedVersion(item)).resolves.toBe(
+      "10.1016/j.jfineco.2024.103800",
+    );
+  });
+
+  it("recognizes preprint servers without confusing them with arXiv or journals", async () => {
+    const psyarxiv = createMockItem({
+      title: "Memory and Mood",
+      url: "https://psyarxiv.com/abc12",
+      itemTypeID: 1,
+    });
+    await processor.convertToPreprint(psyarxiv);
+    expect(psyarxiv.setField).toHaveBeenCalledWith("repository", "PsyArXiv");
+
+    const researchSquare = createMockItem({
+      title: "Soil Microbes",
+      DOI: "10.21203/rs.3.rs-1234567/v1",
+      itemTypeID: 1,
+    });
+    await processor.convertToPreprint(researchSquare);
+    expect(researchSquare.setField).toHaveBeenCalledWith(
+      "repository",
+      "Research Square",
+    );
+
+    // Cold Spring Harbor journals share bioRxiv's 10.1101 prefix.
+    const genomeResearch = createMockItem({
+      title: "Genome Assembly",
+      DOI: "10.1101/gr.277000.122",
+      publicationTitle: "Genome Research",
+      itemTypeID: 1,
+    });
+    await expect(
+      processor.processPreprintItem(genomeResearch),
+    ).resolves.toEqual(
+      expect.objectContaining({ outcome: "skipped_not_preprint" }),
+    );
+  });
+
   it("passes the publication year from human-readable dates to CrossRef search", async () => {
     mockCrossRefAPI.fetchWorksByQuery.mockResolvedValue([]);
 
@@ -172,7 +265,7 @@ describe("ArxivProcessor legacy compatibility", () => {
       itemTypeID: 4,
     });
 
-    expect(ArxivProcessor.extractArxivId(item)).toBe("1706.03762");
+    expect(PreprintProcessor.extractArxivId(item)).toBe("1706.03762");
   });
 
   it("rejects locale-conflicting CrossRef metadata during update", async () => {

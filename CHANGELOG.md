@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- "Process Preprints" now handles bioRxiv, medRxiv, ChemRxiv, SSRN, Research Square, Preprints.org, PsyArXiv, SocArXiv, and OSF Preprints, not only arXiv. It follows the server's link to the published DOI in CrossRef first, then falls back to the title search. Items it cannot place are tagged "Preprint Process Error" instead of "arXiv Process Error".
+
 ### Fixed
 
 - Unchecking "Enable Google Books API" in Zotadata settings now turns Google Books off. Settings saved by earlier versions are moved to the correct preference names on the next start.

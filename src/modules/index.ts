@@ -1,4 +1,4 @@
 export { AttachmentChecker } from "./AttachmentChecker";
 export { MetadataFetcher } from "./MetadataFetcher";
-export { ArxivProcessor } from "./ArxivProcessor";
+export { PreprintProcessor } from "./PreprintProcessor";
 export { FileFinder } from "./FileFinder";
