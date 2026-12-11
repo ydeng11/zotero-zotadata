@@ -220,7 +220,10 @@ export class DialogManager {
   ): Promise<DialogResult> {
     try {
       // Use Zotero's dialog system if available
-      if (typeof Zotero !== "undefined" && Zotero.getMainWindow) {
+      if (
+        typeof Zotero !== "undefined" &&
+        typeof Zotero.getMainWindow === "function"
+      ) {
         return this.showZoteroDialog(options, type);
       } else {
         // Fallback for testing or standalone use

@@ -90,7 +90,9 @@ describe("CacheService", () => {
 
       // Verify exported entries have the right timestamps
       // Newer entries should have later timestamps than the oldest survivors
-      const exportedEntries = Object.values(exported.memory);
+      const exportedEntries = Object.values(
+        exported.memory,
+      ) as ExportedCacheEntry<unknown>[];
       if (exportedEntries.length >= 2) {
         const timestamps = exportedEntries
           .filter((e: ExportedCacheEntry<unknown>) => e.tags.includes("new"))

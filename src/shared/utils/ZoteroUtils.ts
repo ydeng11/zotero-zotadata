@@ -284,9 +284,9 @@ export class ZoteroUtils {
         // Check if file exists
         if (info.filePath) {
           const file = attachment.getFile();
-          info.fileExists = file && file.exists();
+          info.fileExists = Boolean(file?.exists());
 
-          if (info.fileExists) {
+          if (file && info.fileExists) {
             try {
               info.fileSize = file.fileSize;
             } catch (error) {

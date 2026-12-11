@@ -1027,7 +1027,7 @@ export class FileFinder {
     tempFile: { path: string },
     data: Uint8Array,
   ): Promise<void> {
-    type FileOutputStream = {
+    interface FileOutputStream {
       close(): void;
       init(
         file: unknown,
@@ -1035,12 +1035,12 @@ export class FileFinder {
         perm: number,
         behaviorFlags: number,
       ): void;
-    };
-    type BinaryOutputStream = {
+    }
+    interface BinaryOutputStream {
       close(): void;
       setOutputStream(stream: FileOutputStream): void;
       writeBytes(data: string, length: number): void;
-    };
+    }
 
     const globalScope = globalThis as typeof globalThis & {
       OS?: {

@@ -74,7 +74,7 @@ describe("ZoteroUtils", () => {
   });
 
   describe("getSelectedCollections", () => {
-    let paneSpy: ReturnType<typeof vi.spyOn> | undefined;
+    let paneSpy: { mockRestore(): void } | undefined;
 
     afterEach(() => {
       paneSpy?.mockRestore();

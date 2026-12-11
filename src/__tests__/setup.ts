@@ -49,7 +49,7 @@ type TestZotero = Omit<typeof Zotero, "HTTP" | "Prefs"> & {
   locale: string;
 };
 
-type TestGlobal = {
+interface TestGlobal {
   Zotero: TestZotero;
   Services: typeof Services & {
     locale: { appLocaleAsBCP47: string };
@@ -60,7 +60,7 @@ type TestGlobal = {
   __resetMenuManagerMocks: () => void;
   __resetHTTPMock: () => void;
   __setHTTPMock: (mock: unknown) => void;
-};
+}
 
 const testGlobal = globalThis as unknown as TestGlobal;
 
@@ -76,9 +76,11 @@ function resetItemAccessors(): void {
 }
 
 function installDefaultAttachmentAdapters(): void {
-  testGlobal.Zotero.Attachments.importFromURL = async () => null;
-  testGlobal.Zotero.Attachments.importFromFile = async () => null;
-  testGlobal.Zotero.Attachments.importFromBuffer = async () => null;
+  const noItem = async (): Promise<Zotero.Item> =>
+    null as unknown as Zotero.Item;
+  testGlobal.Zotero.Attachments.importFromURL = noItem;
+  testGlobal.Zotero.Attachments.importFromFile = noItem;
+  testGlobal.Zotero.Attachments.importFromBuffer = noItem;
 }
 
 testGlobal.__menuManagerRegisterCalls = menuManagerRegisterCalls;

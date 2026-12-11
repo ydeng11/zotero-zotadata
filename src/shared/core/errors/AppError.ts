@@ -1,5 +1,5 @@
 import { ErrorType } from "./ErrorTypes";
-import type { ContextualError } from "../types";
+import type { ContextualError } from "@/shared/core/types";
 
 /**
  * Application error class with contextual information

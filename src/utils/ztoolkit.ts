@@ -3,13 +3,13 @@ import { config } from "../../package.json";
 
 export { createZToolkit };
 
-function createZToolkit() {
+function createZToolkit(): ZoteroToolkit {
   const _ztoolkit = new ZoteroToolkit();
   initZToolkit(_ztoolkit);
   return _ztoolkit;
 }
 
-function initZToolkit(_ztoolkit: ReturnType<typeof createZToolkit>) {
+function initZToolkit(_ztoolkit: ZoteroToolkit): void {
   const env = __env__;
   _ztoolkit.basicOptions.log.prefix = `[${config.addonName}]`;
   _ztoolkit.basicOptions.log.disableConsole = env === "production";

@@ -488,7 +488,7 @@ export class DownloadManager {
         });
       }
     } catch (error) {
-      if (error.name === "AbortError") {
+      if ((error as { name?: unknown } | null)?.name === "AbortError") {
         throw this.errorManager.createError(
           ErrorType.NETWORK_ERROR,
           "Download was cancelled",

@@ -3,7 +3,7 @@
     "target": "ES2020",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "strict": false,
+    "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
@@ -15,11 +15,9 @@
       "@/*": ["src/*"],
       "@/features/*": ["src/features/*"],
       "@/shared/*": ["src/shared/*"],
-      "@/core/*": ["src/core/*"],
       "@/modules/*": ["src/modules/*"],
       "@/services/*": ["src/services/*"],
       "@/utils/*": ["src/utils/*"],
-      "@/apis/*": ["src/apis/*"],
       "@/ui/*": ["src/ui/*"]
     },
     "typeRoots": ["./node_modules/@types", "./typings"]

@@ -337,60 +337,6 @@ This plugin integrates with several external APIs and services:
 - **Rate Limit**: Standard API limits
 - **Authentication**: None required
 
-## File Structure
-
-```
-zotero-zotadata/
-├── src/                         # TypeScript source code
-│   ├── apis/                    # External API integrations (CrossRef, OpenAlex, etc.)
-│   ├── features/                # Feature modules (attachment, metadata, arxiv)
-│   ├── modules/                 # Core feature modules (MetadataFetcher, ArxivProcessor, FileFinder)
-│   ├── services/                # Feature services (Download, ResourceManager, SciHub)
-│   ├── shared/                  # Shared infrastructure
-│   │   ├── core/                # Core types, error management
-│   │   ├── services/            # Shared services (Cache, RateLimiter)
-│   │   └── utils/               # Shared utilities (File, String, URL, Zotero)
-│   ├── ui/                      # UI components (Menu, Dialog, Preferences)
-│   ├── utils/                   # Feature-specific utilities (ISBN, author validation, etc.)
-│   ├── constants/               # Constants and configuration
-│   ├── __tests__/               # Test files
-│   ├── index.ts                 # Main plugin class
-│   ├── addon.ts                 # Entry point bridging to bootstrap.js
-│   └── plugin.ts                # Plugin implementation
-├── typings/                     # Custom TypeScript declarations
-├── addon/                       # Zotero plugin scaffold
-│   ├── bootstrap.js             # Plugin bootstrap for Zotero 8+
-│   ├── manifest.json            # Plugin metadata (Zotero 8+ format)
-│   ├── locale/                  # Localization files (en-US, zh-CN)
-│   └── content/                 # Plugin UI content (XUL, XHTML, icons)
-├── skin/                        # Plugin assets (icons, legacy CSS)
-├── assets/                      # Documentation assets
-│   ├── images/                  # Screenshots and diagrams
-│   └── workflows/               # Workflow diagrams and flowcharts
-├── zotero-plugin.config.ts      # Build configuration
-├── package.json                 # Node.js package config
-├── tsconfig.json                # TypeScript configuration
-├── AGENTS.md                    # Development guidelines and conventions
-└── README.md                    # This file
-```
-
-### Directory Organization
-
-The project uses a split structure to separate shared infrastructure from feature-specific code:
-
-**Shared Infrastructure (`src/shared/`)**:
-
-- Core types and error management used across all features
-- Generic services like caching and rate limiting
-- Universal utilities for file, string, URL, and Zotero operations
-
-**Feature-Specific (`src/` root level)**:
-
-- API integrations tailored to specific metadata sources
-- Feature modules with business logic (metadata fetching, arXiv processing)
-- Feature services for download management and Sci-Hub integration
-- Utilities for specific use cases (ISBN validation, author matching, etc.)
-
 ## Development
 
 ### Requirements
@@ -399,19 +345,6 @@ The project uses a split structure to separate shared infrastructure from featur
 - Zotero 8.0 or later (supports Zotero 9.x and 10.x)
 - TypeScript 5.8+
 - Modern IDE with TypeScript support (VS Code recommended)
-
-### Tech Stack
-
-| Category   | Technology                           |
-| ---------- | ------------------------------------ |
-| Language   | TypeScript 5.8                       |
-| Runtime    | Zotero (Firefox/XULRunner)           |
-| Build      | esbuild (via zotero-plugin-scaffold) |
-| Testing    | Vitest                               |
-| Linting    | ESLint 9 + typescript-eslint         |
-| Formatting | Prettier                             |
-| Types      | zotero-types, @types/node            |
-| Toolkit    | zotero-plugin-toolkit                |
 
 ### Setup
 
@@ -435,22 +368,6 @@ npm run test:live     # Run integration tests with live APIs
 npm start             # Development server with hot reload
 ```
 
-### Code Style
-
-This project follows strict TypeScript standards:
-
-- **Strict type annotations** for all function parameters and return types
-- **No `any` types** - use `unknown` with proper type guards
-- **Path aliases**: `@/core`, `@/modules`, `@/services`, `@/utils`, `@/apis`, `@/ui`
-- **Naming conventions**:
-  - PascalCase: Classes, types, interfaces, enums
-  - camelCase: Variables, functions, methods
-  - UPPER_SNAKE_CASE: Constants, enum values
-- **Styling**: Tailwind CSS (no raw CSS files)
-- **Async patterns**: Prefer `async/await` over `.then()` chains
-
-See `AGENTS.md` for detailed development guidelines.
-
 ### Testing
 
 The project uses Vitest for testing:
@@ -461,12 +378,6 @@ npm run test:watch    # Watch mode for development
 npm run test:coverage # Generate coverage report
 npm run test:live     # Integration tests with real APIs
 ```
-
-Test structure:
-
-- `src/__tests__/unit/` - Unit tests for individual components
-- `src/__tests__/integration/` - Integration tests with live APIs
-- `src/__tests__/setup.ts` - Test setup and mock configurations
 
 ### Development Workflow
 

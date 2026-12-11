@@ -1,5 +1,23 @@
+import { builtinModules } from "node:module";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
+
+const parentImport = {
+  regex: "^\\.\\./(?!.*(?:package\\.json$|tests/__mocks__/))",
+  message:
+    "Import through a path alias such as @/shared/core instead of a parent-relative path.",
+};
+
+const nodeBuiltinImport = {
+  regex: `^(node:|(${builtinModules.join("|")})(/|$))`,
+  message:
+    "Plugin code runs inside Zotero, not Node. Use Zotero APIs such as Zotero.File or Zotero.HTTP.",
+};
+
+const noThenChain = {
+  selector: "CallExpression[callee.property.name='then']",
+  message: "Use async/await instead of .then() chains.",
+};
 
 export default tseslint.config(
   {
@@ -7,6 +25,7 @@ export default tseslint.config(
       "dist/",
       ".scaffold/",
       "node_modules/",
+      ".amp/",
       "attachment-finder.js", // Legacy file
       "bootstrap.js",
       "addon/bootstrap.js",
@@ -49,6 +68,34 @@ export default tseslint.config(
       "@typescript-eslint/no-non-null-assertion": "warn",
       "prefer-const": "error",
       "no-var": "error",
+    },
+  },
+  {
+    files: ["src/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { disallowTypeAnnotations: false },
+      ],
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "typeLike", format: ["PascalCase"] },
+      ],
+      "no-restricted-imports": ["error", { patterns: [parentImport] }],
+    },
+  },
+  {
+    files: ["src/**/*.ts"],
+    ignores: ["src/__tests__/**"],
+    rules: {
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "no-restricted-imports": [
+        "error",
+        { patterns: [parentImport, nodeBuiltinImport] },
+      ],
+      "no-restricted-syntax": ["error", noThenChain],
     },
   },
   {

@@ -487,7 +487,7 @@ export class BookMetadataService {
 
     const metadataAuthors =
       "authors" in metadata
-        ? metadata.authors
+        ? (metadata.authors ?? [])
             .map((a) => (typeof a === "string" ? a : a.name || ""))
             .filter((author) => author.trim().length > 0)
         : [];
@@ -580,7 +580,11 @@ export class BookMetadataService {
           ? metadata.pageCount
           : undefined;
 
-    return Number.isInteger(pageCount) && pageCount > 0 ? pageCount : null;
+    return typeof pageCount === "number" &&
+      Number.isInteger(pageCount) &&
+      pageCount > 0
+      ? pageCount
+      : null;
   }
 
   private getBookPublisher(

@@ -1,6 +1,6 @@
 import { ErrorType } from "./ErrorTypes";
 import { AppError } from "./AppError";
-import type { ContextualError, LogLevel } from "../types";
+import type { ContextualError, LogLevel } from "@/shared/core/types";
 
 export { ErrorType, AppError };
 export type { ContextualError };

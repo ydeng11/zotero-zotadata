@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { ZotadataPlugin } from "@/plugin";
 import { LIBRARY_ITEM_MENU_LABELS } from "@/constants/Menus";
 
-type MenuRegisterCall = {
+interface MenuRegisterCall {
   menuID: string;
   pluginID: string;
   target: string;
@@ -12,7 +12,7 @@ type MenuRegisterCall = {
     onShowing?: unknown;
     menus?: Array<{ menuType: string; l10nID?: string; onShowing?: unknown }>;
   }>;
-};
+}
 
 function getMenuRegisterCalls(): MenuRegisterCall[] {
   return (

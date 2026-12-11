@@ -11,14 +11,14 @@ import { validateMetadataMatch } from "@/utils/authorValidation";
 import type { FetchOptions } from "@/modules/metadata";
 import type { SearchQuery, SearchResult } from "@/shared/core/types";
 
-type TestableMetadataFetcher = {
+interface TestableMetadataFetcher {
   applyMetadataToItem(
     item: Zotero.Item,
     searchResult: SearchResult,
     query: SearchQuery,
     options: FetchOptions,
   ): Promise<string[]>;
-};
+}
 
 interface MockTranslatorCreator {
   creatorType?: string;

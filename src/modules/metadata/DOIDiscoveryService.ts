@@ -162,7 +162,7 @@ export class DOIDiscoveryService {
       title: Array.isArray(work.title) ? work.title[0] : work.title || "",
       authors:
         work.author?.map((a) =>
-          a.given ? `${a.given} ${a.family}` : a.family,
+          a.given ? `${a.given} ${a.family}` : (a.family ?? ""),
         ) ?? [],
       year: work.published?.["date-parts"]?.[0]?.[0],
       doi: work.DOI ? normalizeDoi(work.DOI) : undefined,

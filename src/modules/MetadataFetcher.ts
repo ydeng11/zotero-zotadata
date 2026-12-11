@@ -6,7 +6,7 @@ import {
 } from "@/features/metadata/apis";
 import { DownloadManager } from "@/services/DownloadManager";
 import { DialogManager } from "@/ui";
-import { PreferencesManager } from "@/ui/PreferencesManager";
+import type { PreferencesManager } from "@/ui/PreferencesManager";
 import {
   isSearchQueryActionable,
   normalizeDoi,
@@ -84,7 +84,7 @@ export class MetadataFetcher {
     }
     try {
       // console.log may not be available in Zotero 7 plugin sandbox
-      // eslint-disable-next-line no-console
+
       console.log(`[Zotadata MetadataFetcher] ${message}`);
     } catch {
       // Silently ignore — Zotero.debug output is sufficient

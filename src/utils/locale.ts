@@ -32,11 +32,11 @@ export function registerWindowFluent(win: Window): void {
   }
 }
 
-type LocaleServices = {
+interface LocaleServices {
   locale?: {
     appLocaleAsBCP47?: string;
   };
-};
+}
 
 function getTrimmedLocale(value: string | null | undefined): string | null {
   if (typeof value !== "string") {

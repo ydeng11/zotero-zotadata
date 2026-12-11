@@ -20,7 +20,7 @@
     "start": "zotero-plugin serve",
     "build": "zotero-plugin build && tsc --noEmit",
     "build:dev": "zotero-plugin build --dev",
-    "lint:check": "prettier --check . && eslint .",
+    "lint:check": "prettier --check . && eslint . --max-warnings 0",
     "lint:fix": "prettier --write . && eslint . --fix",
     "test": "vitest",
     "test:live": "LIVE_API_TESTS=1 vitest run src/__tests__/integration",

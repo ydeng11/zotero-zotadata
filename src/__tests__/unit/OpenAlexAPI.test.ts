@@ -63,9 +63,7 @@ describe("OpenAlexAPI", () => {
       });
 
       const requestUrl = mockZoteroHTTP.request.mock.calls[0]?.[1];
-      expect(requestUrl).toContain(
-        "authorships.author.display_name%3ASmith",
-      );
+      expect(requestUrl).toContain("authorships.author.display_name%3ASmith");
       expect(requestUrl).not.toContain("Johnson");
       expect(requestUrl).not.toContain("Williams");
     });
@@ -181,7 +179,7 @@ describe("OpenAlexAPI", () => {
               authorships: [],
               publication_year: 2023,
               doi: "HTTPS://DOI.ORG/10.1000/Test.DOI.",
-            } as OpenAlexWork,
+            } as unknown as OpenAlexWork,
           ],
           meta: {
             count: 1,

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { BatchProgressDialog, ProgressDialog } from "@/ui/DialogManager";
+import type { ProgressDialog } from "@/ui/DialogManager";
+import { BatchProgressDialog } from "@/ui/DialogManager";
 
 describe("BatchProgressDialog", () => {
   it("includes item-level success and failure details in progress updates", () => {

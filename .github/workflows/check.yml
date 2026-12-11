@@ -24,6 +24,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint and format check
+        run: npm run lint:check
+
       - name: Build production XPI
         run: NODE_ENV=production npm run build
 

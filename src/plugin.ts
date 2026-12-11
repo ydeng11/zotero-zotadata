@@ -84,7 +84,6 @@ export class ZotadataPlugin {
 
   async startup(): Promise<void> {
     try {
-      // eslint-disable-next-line no-console
       console.log("Zotadata plugin v1.5.3 BUILD_WITH_DEBUG started");
     } catch {
       // Silently ignore — console may not be available
@@ -420,7 +419,8 @@ export class ZotadataPlugin {
       async () => {
         this.log("Check Attachments command triggered");
 
-        const selectedItems = Zotero.getActiveZoteroPane().getSelectedItems();
+        const selectedItems =
+          Zotero.getActiveZoteroPane()?.getSelectedItems() ?? [];
         if (selectedItems.length === 0) {
           this.showZotadataToast(
             TOAST_OPERATION.checkAttachments,
@@ -485,9 +485,9 @@ export class ZotadataPlugin {
       async () => {
         this.log("Fetch Metadata command triggered");
 
-        const selectedItems = Zotero.getActiveZoteroPane()
-          .getSelectedItems()
-          .filter((i) => i.isRegularItem());
+        const selectedItems = (
+          Zotero.getActiveZoteroPane()?.getSelectedItems() ?? []
+        ).filter((i) => i.isRegularItem());
         if (selectedItems.length === 0) {
           this.showZotadataToast(
             TOAST_OPERATION.fetchMetadata,
