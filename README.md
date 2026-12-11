@@ -47,8 +47,8 @@ This diagram was inspired by [this Reddit post](https://www.reddit.com/r/coolgui
 
 ### 🧬 arXiv & Preprint Intelligence
 
-- **Published Version Discovery**: Automatically find journal publications of arXiv preprints
-- **Smart Type Conversion**: Convert arXiv journal articles to proper preprint format
+- **Published Version Discovery**: Automatically find journal publications of preprints from arXiv (all fields, including math, physics, and quantitative biology), bioRxiv, medRxiv, ChemRxiv, SSRN, Research Square, Preprints.org, PsyArXiv, SocArXiv, and OSF Preprints
+- **Smart Type Conversion**: Convert preprints filed as journal articles to proper preprint format, with the server as the repository
 - **Version Management**: Handle transitions from preprint to published versions
 - **Metadata Synchronization**: Update bibliographic information when published versions are found
 
@@ -138,7 +138,7 @@ Right-click on selected items in your Zotero library to access:
 - **Validate References**: Check and clean up attachments for selected items - removes broken file links while preserving valid PDFs and weblinks
 - **Update Metadata**: Fetch and update metadata for journal articles, conference papers, preprints, and books using multiple APIs (CrossRef, OpenAlex, Semantic Scholar, OpenLibrary, Google Books) - can auto-discover missing DOIs/ISBNs
 - **Retrieve Files**: Search and download missing PDF files from multiple sources (Unpaywall, arXiv, CORE, Library Genesis, Sci-Hub, Internet Archive) - only processes items without existing PDFs
-- **Process Preprints**: Handle arXiv papers by finding published versions, updating metadata, downloading published PDFs, or converting to proper preprint format when no published version exists
+- **Process Preprints**: Handle preprints from arXiv and the other supported servers by finding published versions, updating metadata, downloading published PDFs, or converting to proper preprint format when no published version exists
 
 ### Batch Operations
 

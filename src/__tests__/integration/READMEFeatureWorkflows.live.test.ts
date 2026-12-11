@@ -3,7 +3,7 @@ import { AttachmentChecker } from "@/features/attachment/AttachmentChecker";
 import { CrossRefAPI } from "@/features/metadata/apis/CrossRefAPI";
 import { OpenAlexAPI } from "@/features/metadata/apis/OpenAlexAPI";
 import { MetadataFetcher } from "@/modules/MetadataFetcher";
-import { ArxivProcessor } from "@/modules/ArxivProcessor";
+import { PreprintProcessor } from "@/modules/PreprintProcessor";
 import { FileFinder } from "@/modules/FileFinder";
 import {
   createMockZoteroAttachment,
@@ -200,9 +200,9 @@ describeLive("README live workflows", () => {
         attachmentIds: [],
       });
 
-      const processor = new ArxivProcessor();
+      const processor = new PreprintProcessor();
       const publishedRef = await processor.findPublishedVersion(item);
-      const result = await processor.processArxivItem(item);
+      const result = await processor.processPreprintItem(item);
 
       expect(result.processed).toBe(true);
       if (publishedRef) {
@@ -253,9 +253,9 @@ describeLive("README live workflows", () => {
         repository: "",
       });
 
-      const processor = new ArxivProcessor();
+      const processor = new PreprintProcessor();
       const publishedRef = await processor.findPublishedVersion(item);
-      const result = await processor.processArxivItem(item);
+      const result = await processor.processPreprintItem(item);
 
       expect(result.processed).toBe(true);
       if (publishedRef) {

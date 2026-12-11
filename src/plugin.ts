@@ -1,6 +1,6 @@
 import { ErrorManager, ErrorType } from "@/shared/core";
 import { AttachmentChecker } from "@/modules/AttachmentChecker";
-import { ArxivProcessor } from "@/modules/ArxivProcessor";
+import { PreprintProcessor } from "@/modules/PreprintProcessor";
 import { MetadataFetcher } from "@/modules/MetadataFetcher";
 import { FileFinder } from "@/modules/FileFinder";
 import { CrossRefAPI } from "@/features/metadata/apis";
@@ -24,7 +24,7 @@ import type {
 const TOAST_OPERATION = {
   checkAttachments: "Check attachments",
   fetchMetadata: "Fetch metadata",
-  processArxiv: "Process arXiv",
+  processPreprints: "Process Preprints",
   findFiles: "Find missing files",
 } as const;
 
@@ -39,7 +39,7 @@ export class ZotadataPlugin {
   private addonData: AddonData | null = null;
   private addedElementIDs: string[] = [];
   private metadataFetcher: MetadataFetcher | null = null;
-  private arxivProcessor: ArxivProcessor | null = null;
+  private preprintProcessor: PreprintProcessor | null = null;
   private fileFinder: FileFinder | null = null;
   private preferencesManager: PreferencesManager | null = null;
   private menuManagerRegistered = false;
@@ -166,7 +166,7 @@ export class ZotadataPlugin {
     const commands: Array<() => void | Promise<void>> = [
       () => this.handleCheckAttachments(),
       () => this.handleFetchMetadata(),
-      () => this.handleProcessArxiv(),
+      () => this.handleProcessPreprints(),
       () => this.handleFindFiles(),
     ];
 
@@ -315,7 +315,7 @@ export class ZotadataPlugin {
           id: "zotero-itemmenu-zotadata-process-arxiv",
           label: "Process Preprints",
           handler: () =>
-            void this.handleProcessArxiv().catch((err: unknown) => {
+            void this.handleProcessPreprints().catch((err: unknown) => {
               this.log(
                 `Menu command failed: ${err instanceof Error ? err.message : String(err)}`,
               );
@@ -527,11 +527,11 @@ export class ZotadataPlugin {
     return this.metadataFetcher;
   }
 
-  private getArxivProcessor(): ArxivProcessor {
-    if (!this.arxivProcessor) {
-      this.arxivProcessor = new ArxivProcessor();
+  private getPreprintProcessor(): PreprintProcessor {
+    if (!this.preprintProcessor) {
+      this.preprintProcessor = new PreprintProcessor();
     }
-    return this.arxivProcessor;
+    return this.preprintProcessor;
   }
 
   private getFileFinder(): FileFinder {
@@ -582,16 +582,17 @@ export class ZotadataPlugin {
     return lines.join("\n");
   }
 
-  private async handleProcessArxiv(): Promise<void> {
+  private async handleProcessPreprints(): Promise<void> {
     return this.errorManager.wrapAsync(
       async () => {
-        this.log("Process arXiv Items command triggered");
+        this.log("Process Preprints command triggered");
 
-        const summary = await this.getArxivProcessor().processSelectedItems();
-        this.showZotadataToast(TOAST_OPERATION.processArxiv, summary);
+        const summary =
+          await this.getPreprintProcessor().processSelectedItems();
+        this.showZotadataToast(TOAST_OPERATION.processPreprints, summary);
       },
       ErrorType.ZOTERO_ERROR,
-      { operation: "handleProcessArxiv" },
+      { operation: "handleProcessPreprints" },
     );
   }
 

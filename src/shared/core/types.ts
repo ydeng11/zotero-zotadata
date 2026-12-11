@@ -88,21 +88,21 @@ export interface MetadataFetchResult {
   error?: string;
 }
 
-/** Per-item result for arXiv batch processing (drives summary copy). */
-export type ArxivProcessOutcome =
+/** Per-item result for preprint batch processing (drives summary copy). */
+export type PreprintProcessOutcome =
   | "updated_published"
   | "converted_preprint"
   | "unchanged"
-  | "skipped_not_arxiv"
+  | "skipped_not_preprint"
   | "failed_metadata"
   | "failed_exception";
 
-// arXiv processing result
-export interface ArxivProcessResult {
+// Preprint processing result
+export interface PreprintProcessResult {
   processed: boolean;
   converted: boolean;
   foundPublished: boolean;
-  outcome: ArxivProcessOutcome;
+  outcome: PreprintProcessOutcome;
 }
 
 // File retrieval result
@@ -222,6 +222,7 @@ export interface CrossRefWork {
   issue?: string;
   page?: string;
   URL?: string;
+  relation?: Record<string, Array<{ "id-type"?: string; id: string }>>;
 }
 
 export interface OpenAlexWork {
