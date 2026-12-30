@@ -79,7 +79,7 @@ jobs:
 
           ### Compatibility
 
-          - Zotero 8.x, 9.x & 10.x
+          - Zotero 8.x, 9.x, 10.x & 11.x
 
           ---
 

@@ -2,10 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.5.8] - 2026-12-30
 
 ### Added
 
+- **Zotero 11 support** ([#28](https://github.com/ydeng11/zotero-zotadata/issues/28)): the plugin now declares `strict_max_version: "11.*"`. No code changes were needed; its menus already go through `Zotero.MenuManager`, which works in every Zotero 11 window and library tab.
 - "Process Preprints" now handles bioRxiv, medRxiv, ChemRxiv, SSRN, Research Square, Preprints.org, PsyArXiv, SocArXiv, and OSF Preprints, not only arXiv. It follows the server's link to the published DOI in CrossRef first, then falls back to the title search. Items it cannot place are tagged "Preprint Process Error" instead of "arXiv Process Error".
 
 ### Fixed

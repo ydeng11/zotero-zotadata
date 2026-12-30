@@ -13,7 +13,7 @@ export default defineConfig({
     "https://github.com/ydeng11/zotero-zotadata/releases/download/v{{version}}/zotadata.xpi",
   version: {
     min: "8.0",
-    max: "10.*",
+    max: "11.*",
   },
   build: {
     assets: ["addon/**/*.*"],

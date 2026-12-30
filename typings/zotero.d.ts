@@ -1,4 +1,4 @@
-// Zotero 8–10 type definitions
+// Zotero 8–11 type definitions
 // This extends the zotero-types package with additional definitions
 
 declare global {
